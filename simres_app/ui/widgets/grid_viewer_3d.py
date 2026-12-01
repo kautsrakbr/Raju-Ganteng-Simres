@@ -19,6 +19,7 @@ from PyQt6.QtCore import QPointF, QRectF, Qt, QTimer, pyqtSignal
 from PyQt6.QtGui import (
     QBrush,
     QColor,
+    QLinearGradient,
     QImage,
     QPainter,
     QPen,
@@ -57,6 +58,14 @@ def _make_lut(stops: Sequence[Tuple[float, Tuple[int, int, int]]]) -> np.ndarray
 
 
 COLORMAPS: Dict[str, np.ndarray] = {
+    "rainbow": _make_lut([
+        (0.00, (240, 75, 220)),
+        (0.20, (255, 116, 119)),
+        (0.40, (255, 220, 90)),
+        (0.60, (133, 244, 112)),
+        (0.80, (80, 219, 255)),
+        (1.00, (169, 114, 255)),
+    ]),
     "viridis": _make_lut([
         (0.00, (34, 24, 62)),
         (0.25, (48, 78, 120)),
@@ -120,7 +129,7 @@ class ReservoirGrid3DWidget(QWidget):
         self._vmax: float = 1.0
         self._var_label: str = "Pressure"
         self._var_unit: str = "psia"
-        self._cmap_name: str = "viridis"
+        self._cmap_name: str = "rainbow"
 
         # Modes
         self._view_mode: str = "3d_box"  # 3d_box | 3d_relief | 2d_plan
@@ -183,7 +192,7 @@ class ReservoirGrid3DWidget(QWidget):
         vmax: Optional[float] = None,
         label: str = "Pressure",
         unit: str = "psia",
-        cmap: str = "viridis",
+        cmap: str = "rainbow",
     ) -> None:
         if values_2d is None:
             self._values = None
@@ -199,7 +208,7 @@ class ReservoirGrid3DWidget(QWidget):
             self._vmin, self._vmax = lo, hi
         self._var_label = label
         self._var_unit = unit
-        self._cmap_name = cmap if cmap in COLORMAPS else "viridis"
+        self._cmap_name = cmap if cmap in COLORMAPS else "rainbow"
         self.update()
 
     def set_wells(self, wells: Sequence[WellSpec]) -> None:
@@ -313,13 +322,11 @@ class ReservoirGrid3DWidget(QWidget):
             idx = np.clip(np.round(t * 255.0).astype(np.int32), 0, 255)
             rgb = lut[idx].copy()
         else:
-            # Neutral structural slate surface when no field values loaded
-            rgb = np.full((ny, nx, 3), (46, 46, 54), dtype=np.uint8)
-            # Subtle checkerboard for spatial legibility on small/medium grids
-            if nx * ny <= 1600:
-                jj, ii = np.meshgrid(np.arange(ny), np.arange(nx), indexing="ij")
-                chk = ((ii + jj) % 2) == 0
-                rgb[chk] = (54, 54, 64)
+            # Spatial neon rainbow makes even an unloaded grid visibly colorful.
+            jj, ii = np.meshgrid(np.arange(ny), np.arange(nx), indexing="ij")
+            t = (ii / max(1, nx - 1) + jj / max(1, ny - 1)) * 0.5
+            rgb = COLORMAPS["rainbow"][np.round(t * 255).astype(np.int32)].copy()
+            rgb = (rgb.astype(np.float32) * (0.72 + 0.10 * ((ii + jj) % 2))[..., None]).astype(np.uint8)
 
         # Connectivity highlight overlay
         if self._connectivity_mode and self._selected_ij is not None:
@@ -330,7 +337,7 @@ class ReservoirGrid3DWidget(QWidget):
             for di, dj in ((1, 0), (-1, 0), (0, -1), (0, 1)):
                 ni, nj = si + di, sj + dj
                 if 0 <= ni < nx and 0 <= nj < ny:
-                    rgb[nj, ni] = (79, 168, 123)  # muted emerald
+                    rgb[nj, ni] = (80, 219, 255)
             rgb[sj, si] = (232, 232, 238)  # crisp selected white-silver
 
         return rgb
@@ -339,7 +346,10 @@ class ReservoirGrid3DWidget(QWidget):
     def paintEvent(self, event) -> None:  # noqa: N802
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
-        painter.fillRect(self.rect(), QColor(BG_CANVAS))
+        background = QLinearGradient(0, 0, self.width(), self.height())
+        for position, color in ((0.0, "#291044"), (0.22, "#4B173E"), (0.44, "#4A3517"), (0.64, "#153E3D"), (0.82, "#102D50"), (1.0, "#351449")):
+            background.setColorAt(position, QColor(color))
+        painter.fillRect(self.rect(), background)
 
         # Reserve right strip for colorbar if values are present
         has_bar = self._values is not None and not self._connectivity_mode

@@ -221,7 +221,7 @@ class Wells3DPage(QWidget):
                 rock.kx.reshape(cfg.grid.ny, cfg.grid.nx),
                 label="Permeability kx",
                 unit="mD",
-                cmap="viridis",
+                cmap="rainbow",
             )
         else:
             self.viewer.set_field(None)

@@ -343,11 +343,11 @@ class ResultsPage(QWidget):
         dp = x_init[0::3] - p
 
         meta = {
-            "p": (p, "Pressure", "psia", "viridis"),
-            "dp": (dp, "Pressure Drop", "psi", "thermal"),
-            "so": (so, "Oil Sat So", "frac", "oil"),
-            "sw": (sw, "Water Sat Sw", "frac", "water"),
-            "sg": (sg, "Gas Sat Sg", "frac", "gas"),
+            "p": (p, "Pressure", "psia", "rainbow"),
+            "dp": (dp, "Pressure Drop", "psi", "rainbow"),
+            "so": (so, "Oil Sat So", "frac", "rainbow"),
+            "sw": (sw, "Water Sat Sw", "frac", "rainbow"),
+            "sg": (sg, "Gas Sat Sg", "frac", "rainbow"),
         }
         arr, label, unit, cmap = meta[var_key]
         ny, nx = self._res.grid.ny, self._res.grid.nx

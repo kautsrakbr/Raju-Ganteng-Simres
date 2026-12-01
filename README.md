@@ -4,6 +4,12 @@ Aplikasi desktop simulator reservoir black-oil 3 fasa (*fully implicit*, Newton-
 
 Versi web menampilkan hasil tiga preset yang dihitung oleh solver Python yang sama. Dashboard web memiliki peta grid interaktif, riwayat tekanan sumur, slider waktu, dan parodi iklan neon yang sengaja ramai. Semua nama dan promo iklan adalah **fiktif**. Tidak ada taruhan, transaksi, pendaftaran, atau tautan ke operator luar.
 
+Versi desktop PyQt6 kini memakai gradien pelangi neon di dashboard dan penampil 3D. Iklan parodi berwarna berbeda muncul di atas dashboard, dengan gambar dan nama seperti Naga Emas, Juragan 99, Bebek Sultan, dan Bakso Meteor. Tombol X menghindar dua kali sebelum dapat diklik. Bila iklan dibiarkan selama 5 detik, iklan berikutnya muncul 5 detik kemudian pada posisi acak tanpa menutup iklan lama.
+
+![Tampilan desktop PyQt6](desktop-preview.png)
+
+![Penampil 3D PyQt6](desktop-grid-preview.png)
+
 ![Tampilan web dengan iklan dummy bertumpuk](web/preview-stacked.png)
 
 ## Menjalankan Versi Web
@@ -15,7 +21,7 @@ python -m http.server 8765 --directory web/dist
 
 Buka `http://127.0.0.1:8765/` di browser. Berkas `web/dist/simdata.json` sudah disertakan agar halaman langsung berjalan. Jalankan `generate_data.py` bila solver atau preset berubah. Dashboard web memakai hasil preset yang telah dihitung, sedangkan aplikasi desktop mendukung pengeditan model dan menjalankan simulasi baru.
 
-Pop-up iklan pertama muncul sesaat setelah halaman dimuat. Bila belum ditutup dalam 5 detik, pop-up tersebut menjadwalkan iklan baru 10 detik kemudian. Iklan lama tetap terbuka sehingga jumlah iklan bertambah dan setiap iklan baru muncul pada posisi acak. Menutup iklan sebelum 5 detik menghentikan kelanjutan dari iklan itu.
+Pop-up iklan pertama muncul sesaat setelah halaman dimuat. Bila belum ditutup dalam 5 detik, pop-up tersebut menjadwalkan iklan baru 5 detik kemudian. Iklan lama tetap terbuka sehingga jumlah iklan bertambah dan setiap iklan baru muncul pada posisi acak. Tombol X menghindar dua kali dengan animasi, lalu bisa diklik. Menutup iklan sebelum 5 detik menghentikan kelanjutan dari iklan itu.
 
 ## Menjalankan Aplikasi
 

@@ -1,11 +1,12 @@
 """MainWindow with Collapsible Left Navigation Rail and Unified Project State."""
 from __future__ import annotations
 
+import random
 from pathlib import Path
 from typing import Dict, List, Optional
 
-from PyQt6.QtCore import QEasingCurve, QSize, Qt, QVariantAnimation
-from PyQt6.QtGui import QAction, QColor
+from PyQt6.QtCore import QEasingCurve, QSize, Qt, QTimer, QVariantAnimation
+from PyQt6.QtGui import QAction, QColor, QFont
 from PyQt6.QtWidgets import (
     QFileDialog,
     QFrame,
@@ -29,6 +30,7 @@ from simres_app.core.models import (
     make_preset_50x50,
 )
 from simres_app.core.solver import SimulationResult
+from simres_app.ui.ads import PROMOS, AdPopup
 from simres_app.ui.icons import make_icon
 from simres_app.ui.pages.grid_initial_page import GridInitialPage
 from simres_app.ui.pages.guide_page import GuidePage
@@ -72,6 +74,10 @@ class MainWindow(QMainWindow):
         self._rail_buttons: Dict[str, QPushButton] = {}
         self._rail_labels: List[QLabel] = []
         self._page_indices: Dict[str, int] = {}
+        self._active_ads: List[AdPopup] = []
+        self._ad_repeat_timers: List[QTimer] = []
+        self._promo_index = 0
+        self._ticker_index = 0
 
         self._build_chrome()
         self._build_pages_and_rail()
@@ -81,6 +87,10 @@ class MainWindow(QMainWindow):
         self._switch_page("overview")
         self._sync_all_pages()
         self.statusBar().showMessage("SIMRES ready. Loaded PRD TM6110 Base Case (5x5).")
+        self._first_ad_timer = QTimer(self)
+        self._first_ad_timer.setSingleShot(True)
+        self._first_ad_timer.timeout.connect(self._spawn_ad)
+        self._first_ad_timer.start(850)
 
     # ── Top Bar & Main Shell ───────────────────────────────────────────────────
     def _build_chrome(self) -> None:
@@ -136,6 +146,32 @@ class MainWindow(QMainWindow):
         rainbow_stripe.setObjectName("rainbowStripe")
         rainbow_stripe.setFixedHeight(5)
         root.addWidget(rainbow_stripe)
+
+        self.ad_ticker = QFrame(central)
+        self.ad_ticker.setObjectName("adTicker")
+        self.ad_ticker.setFixedHeight(38)
+        ticker_row = QHBoxLayout(self.ad_ticker)
+        ticker_row.setContentsMargins(16, 0, 16, 0)
+        ticker_row.setSpacing(12)
+        ticker_badge = QLabel("IKLAN DUMMY", self.ad_ticker)
+        ticker_badge.setObjectName("adTickerBadge")
+        ticker_row.addWidget(ticker_badge)
+        self.lbl_ad_name = QLabel(PROMOS[0].name.upper(), self.ad_ticker)
+        self.lbl_ad_name.setFont(QFont("Impact", 12))
+        ticker_row.addWidget(self.lbl_ad_name)
+        self.lbl_ad_copy = QLabel(PROMOS[0].tagline, self.ad_ticker)
+        self.lbl_ad_copy.setObjectName("adTickerCopy")
+        ticker_row.addWidget(self.lbl_ad_copy, 1)
+        ticker_button = QPushButton("LIHAT PROMO PALSU", self.ad_ticker)
+        ticker_button.setObjectName("adTickerButton")
+        ticker_button.clicked.connect(self._spawn_ad)
+        ticker_row.addWidget(ticker_button)
+        root.addWidget(self.ad_ticker)
+        self._rotate_ticker()
+        self._ticker_timer = QTimer(self)
+        self._ticker_timer.setInterval(3200)
+        self._ticker_timer.timeout.connect(self._rotate_ticker)
+        self._ticker_timer.start()
 
         # Body: Left Navigation Rail + Page Stack
         body = QWidget(central)
@@ -256,6 +292,45 @@ class MainWindow(QMainWindow):
                 self._rail_buttons[key] = btn
 
         self._rail_layout.addStretch(1)
+
+    def _rotate_ticker(self) -> None:
+        promo = PROMOS[self._ticker_index % len(PROMOS)]
+        self._ticker_index += 1
+        self.lbl_ad_name.setText(promo.name.upper())
+        self.lbl_ad_name.setStyleSheet(f"color: {promo.accent}; background: transparent; font-family: Impact; font-size: 12pt;")
+        self.lbl_ad_copy.setText(promo.tagline)
+
+    def _spawn_ad(self) -> None:
+        promo = PROMOS[self._promo_index % len(PROMOS)]
+        self._promo_index += 1
+        popup = AdPopup(promo, self)
+        popup.ignored.connect(self._schedule_next_ad)
+        popup.closed.connect(self._remove_ad)
+        left = self.nav_rail.width() + 24
+        right = max(left, self.width() - popup.width() - 18)
+        top = 95
+        bottom = max(top, self.height() - popup.height() - 45)
+        popup.move(random.randint(left, right), random.randint(top, bottom))
+        self._active_ads.append(popup)
+        popup.show()
+        popup.raise_()
+
+    def _schedule_next_ad(self) -> None:
+        timer = QTimer(self)
+        timer.setSingleShot(True)
+        timer.timeout.connect(lambda: self._repeat_ad(timer))
+        self._ad_repeat_timers.append(timer)
+        timer.start(5000)
+
+    def _repeat_ad(self, timer: QTimer) -> None:
+        if timer in self._ad_repeat_timers:
+            self._ad_repeat_timers.remove(timer)
+        timer.deleteLater()
+        self._spawn_ad()
+
+    def _remove_ad(self, popup: AdPopup) -> None:
+        if popup in self._active_ads:
+            self._active_ads.remove(popup)
 
     def _build_menu(self) -> None:
         m_file = self.menuBar().addMenu("Project")

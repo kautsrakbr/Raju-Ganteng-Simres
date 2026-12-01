@@ -22,10 +22,20 @@ def main() -> None:
         first = page.locator("#popup-layer .popup").first.bounding_box()
         page.screenshot(path=str(Path(__file__).with_name("preview.png")), full_page=True)
 
-        page.wait_for_function("document.querySelectorAll('#popup-layer .popup').length >= 2", timeout=18000)
+        page.wait_for_function("document.querySelectorAll('#popup-layer .popup').length >= 2", timeout=13000)
         second = page.locator("#popup-layer .popup").nth(1).bounding_box()
         assert first and second and (first["x"], first["y"]) != (second["x"], second["y"])
         page.screenshot(path=str(Path(__file__).with_name("preview-stacked.png")), full_page=True)
+        dodge_positions = page.evaluate("""() => {
+          const button = document.querySelector('.popup-close');
+          button.dispatchEvent(new PointerEvent('pointerenter'));
+          const first = button.style.transform;
+          button.dispatchEvent(new PointerEvent('pointerenter'));
+          const second = button.style.transform;
+          button.dispatchEvent(new PointerEvent('pointerenter'));
+          return [first, second, button.style.transform];
+        }""")
+        assert dodge_positions == ["translateX(-160px)", "translateX(-72px)", "translateX(-72px)"]
         page.evaluate("document.querySelectorAll('.popup-close').forEach(button => button.click())")
         page.locator("#preset-select").select_option("25x25")
         assert page.locator("#metric-grid").inner_text().find("25 × 25") >= 0

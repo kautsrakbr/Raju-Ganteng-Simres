@@ -1,12 +1,12 @@
 const ADS = [
-  { brand: "Naga Emas", icon: "🐉", copy: "Roda legenda berputar, hadiahnya cuma imajinasi." },
-  { brand: "Juragan 99", icon: "👑", copy: "Jadi juragan angka khayalan tanpa isi saldo." },
-  { brand: "Koin Meteor", icon: "☄️", copy: "Koin dari orbit palsu baru saja mendarat." },
-  { brand: "Sultan Pelangi", icon: "🌈", copy: "Spektrum bonus fiktif dari ujung ke ujung." },
-  { brand: "Ratu Scatter", icon: "✦", copy: "Mahkota pixel bersinar tanpa hadiah sungguhan." },
-  { brand: "Hoki Petir", icon: "⚡", copy: "Kilat promo hanya efek cahaya di layar." },
-  { brand: "Bintang Spin", icon: "🌟", copy: "Putar cerita seru, bukan uang sungguhan." },
-  { brand: "Bonus Galaksi", icon: "🪐", copy: "Planet bonus ini tidak punya kasir." },
+  { brand: "Naga Emas", icon: "🐉", copy: "Naga besar, hadiahnya cuma dongeng.", accent: "#ffe16b", dark: "#85231f" },
+  { brand: "Juragan 99", icon: "👑", copy: "Sultan angka fiktif sejak tadi pagi.", accent: "#c69bff", dark: "#642c85" },
+  { brand: "Bebek Sultan", icon: "🦆", copy: "Kwek kwek, bonusnya cuma efek suara.", accent: "#b5ff76", dark: "#387840" },
+  { brand: "Bakso Meteor", icon: "☄️", copy: "Bakso dari langit, kuahnya imajinasi.", accent: "#ff9a63", dark: "#a84425" },
+  { brand: "Kucing Kosmik", icon: "🐈", copy: "Mengeong dari galaksi tanpa kasir.", accent: "#72edff", dark: "#267b94" },
+  { brand: "Pelangi Pak RT", icon: "🌈", copy: "Disetujui oleh RT di alam fantasi.", accent: "#ff83df", dark: "#91387d" },
+  { brand: "Mie Kilat 88", icon: "🍜", copy: "Mienya ngebut, promonya ngaco.", accent: "#fff07e", dark: "#9a5a28" },
+  { brand: "Sandal Sakti", icon: "🩴", copy: "Sandal hilang sebelah, bonus dua-duanya.", accent: "#91c9ff", dark: "#355aa5" },
 ];
 
 const dashboard = { data: null, preset: "5x5", field: "pressure", index: 0, playTimer: null };
@@ -37,6 +37,8 @@ function placePopup(popup) {
 function spawnPopup(adName) {
   const ad = typeof adName === "string" ? adByName(adName) : adName || chooseNextAd();
   const popup = $("#popup-template").content.firstElementChild.cloneNode(true);
+  popup.style.setProperty("--ad-accent", ad.accent);
+  popup.style.setProperty("--ad-dark", ad.dark);
   popup.querySelector(".popup-icon").textContent = ad.icon;
   popup.querySelector(".popup-title").textContent = ad.brand.toUpperCase();
   popup.querySelector(".popup-desc").textContent = ad.copy;
@@ -61,7 +63,7 @@ function spawnPopup(adName) {
     window.clearInterval(countdown);
     seconds.textContent = "0";
     fill.style.transform = "scaleX(0)";
-    timerText.textContent = "Terlambat! Iklan baru muncul dalam 10 detik.";
+    timerText.textContent = "Terlambat! Iklan baru muncul dalam 5 detik.";
     window.setTimeout(() => {
       const nextAd = chooseNextAd();
       if (document.hidden) {
@@ -75,10 +77,18 @@ function spawnPopup(adName) {
       } else {
         spawnPopup(nextAd);
       }
-    }, 10000);
+    }, 5000);
   }, 5000);
 
-  popup.querySelector(".popup-close").addEventListener("click", () => {
+  const closeButton = popup.querySelector(".popup-close");
+  let dodges = 0;
+  closeButton.addEventListener("pointerenter", () => {
+    if (dodges >= 2) return;
+    dodges += 1;
+    closeButton.style.transform = dodges === 1 ? "translateX(-160px)" : "translateX(-72px)";
+  });
+  closeButton.addEventListener("click", (event) => {
+    if (event.detail > 0 && dodges < 2) return;
     if (!graceExpired) window.clearTimeout(graceTimer);
     window.clearInterval(countdown);
     popup.remove();

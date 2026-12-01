@@ -43,6 +43,12 @@ RAINBOW_SURFACE_GRADIENT = (
     "stop:0.4 #343327, stop:0.6 #21392F, "
     "stop:0.8 #1D3547, stop:1 #2D2347)"
 )
+RAINBOW_CANVAS_GRADIENT = (
+    "qlineargradient(x1:0, y1:0, x2:1, y2:1, "
+    "stop:0 #271335, stop:0.2 #321a2b, "
+    "stop:0.4 #303020, stop:0.6 #17352c, "
+    "stop:0.8 #142e3c, stop:1 #261d40)"
+)
 
 ACCENT_PRIMARY = NEON_PINK
 ACCENT_PRIMARY_HOVER = "#FF93E6"
@@ -87,7 +93,7 @@ def init_typography(app: QApplication) -> tuple[str, str]:
     if os.name == "nt":
         font_dir = Path(os.environ.get("WINDIR", r"C:\Windows")) / "Fonts"
         available = set(QFontDatabase.families())
-        for family, filename in (("Bahnschrift", "bahnschrift.ttf"), ("Cascadia Mono", "CascadiaMono.ttf")):
+        for family, filename in (("Bahnschrift", "bahnschrift.ttf"), ("Cascadia Mono", "CascadiaMono.ttf"), ("Impact", "impact.ttf")):
             if family not in available:
                 font_path = font_dir / filename
                 if font_path.is_file():
@@ -137,7 +143,7 @@ def build_palette() -> QPalette:
 def build_stylesheet() -> str:
     return f"""
     QMainWindow, QWidget {{
-        background-color: {BG_CANVAS};
+        background: {RAINBOW_CANVAS_GRADIENT};
         color: {TEXT_PRIMARY};
         font-family: "{UI_FONT}", "Roboto", sans-serif;
         font-size: 10pt;
@@ -145,7 +151,7 @@ def build_stylesheet() -> str:
 
     /* ── Top Chrome Bar ── */
     #topBar {{
-        background-color: {BG_RAIL};
+        background: {RAINBOW_SURFACE_GRADIENT};
         border-bottom: 1px solid {BORDER_SUBTLE};
     }}
     #rainbowStripe {{
@@ -164,10 +170,36 @@ def build_stylesheet() -> str:
         font-size: 8.5pt;
         background: transparent;
     }}
+    #adTicker {{
+        background: {RAINBOW_SURFACE_GRADIENT};
+        border-bottom: 1px solid {NEON_YELLOW};
+    }}
+    #adTickerBadge {{
+        color: {BG_CANVAS};
+        background: {NEON_YELLOW};
+        border-radius: 3px;
+        padding: 3px 7px;
+        font-size: 7.5pt;
+        font-weight: 700;
+    }}
+    #adTickerCopy {{
+        color: {TEXT_PRIMARY};
+        background: transparent;
+        font-size: 8.5pt;
+    }}
+    QPushButton#adTickerButton {{
+        color: {BG_CANVAS};
+        background: {RAINBOW_GRADIENT};
+        border: 1px solid {NEON_YELLOW};
+        border-radius: 5px;
+        padding: 3px 10px;
+        font-family: "Impact";
+        font-size: 9pt;
+    }}
 
     /* ── Left Navigation Rail ── */
     #navRail {{
-        background-color: {BG_RAIL};
+        background: {RAINBOW_CANVAS_GRADIENT};
         border-right: 1px solid {BORDER_STRONG};
     }}
     #railGroupLabel {{
@@ -232,7 +264,7 @@ def build_stylesheet() -> str:
         background: transparent;
     }}
     #sectionPanel {{
-        background-color: {BG_SURFACE};
+        background: {RAINBOW_SURFACE_GRADIENT};
         border: 1px solid {BORDER_SUBTLE};
         border-radius: 10px;
     }}
@@ -416,7 +448,7 @@ def build_stylesheet() -> str:
     QTabWidget::pane {{
         border: 1px solid {BORDER_SUBTLE};
         border-radius: 8px;
-        background-color: {BG_SURFACE};
+        background: {RAINBOW_SURFACE_GRADIENT};
         top: -1px;
     }}
     QTabBar::tab {{
@@ -554,7 +586,7 @@ def build_stylesheet() -> str:
         height: 1px;
     }}
     QStatusBar {{
-        background-color: {BG_RAIL};
+        background: {RAINBOW_SURFACE_GRADIENT};
         color: {TEXT_SECONDARY};
         border-top: 1px solid {BORDER_SUBTLE};
         font-family: "{MONO_FONT}", monospace;
