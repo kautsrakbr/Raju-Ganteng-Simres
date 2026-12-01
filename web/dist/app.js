@@ -86,10 +86,10 @@ function spawnPopup(adName) {
   closeButton.addEventListener("pointerenter", () => {
     if (dodges >= 3) return;
     dodges += 1;
-    const maxLeft = Math.max(125, popup.clientWidth - closeButton.offsetWidth - 24);
-    const left = dodges === 2 ? randomBetween(16, 75) : randomBetween(115, maxLeft);
-    const down = randomBetween(18, 95);
-    closeButton.style.transform = `translate(${-Math.round(left)}px, ${Math.round(down)}px)`;
+    const maxRight = Math.max(180, popup.clientWidth - closeButton.offsetWidth - 16);
+    const left = dodges === 2 ? randomBetween(maxRight - 55, maxRight) : randomBetween(18, 100);
+    closeButton.style.left = `${Math.round(left)}px`;
+    closeButton.style.top = `${Math.round(randomBetween(10, 78))}px`;
   });
   closeButton.addEventListener("click", (event) => {
     if (event.detail > 0 && dodges < 3) return;

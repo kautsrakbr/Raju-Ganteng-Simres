@@ -26,18 +26,19 @@ def main() -> None:
         second = page.locator("#popup-layer .popup").nth(1).bounding_box()
         assert first and second and (first["x"], first["y"]) != (second["x"], second["y"])
         page.screenshot(path=str(Path(__file__).with_name("preview-stacked.png")), full_page=True)
-        dodge_positions = page.evaluate("""() => {
-          const button = document.querySelector('.popup-close');
-          const positions = [];
-          for (let i = 0; i < 4; i++) {
-            button.dispatchEvent(new PointerEvent('pointerenter'));
-            positions.push(button.style.transform);
-          }
-          return positions;
-        }""")
-        assert len(set(dodge_positions[:3])) == 3 and dodge_positions[2] == dodge_positions[3]
-        x_positions = [int(position.split("(")[1].split("px")[0]) for position in dodge_positions]
+        close_button = page.locator("#popup-layer .popup").last.locator(".popup-close")
+        x_positions = []
+        for _ in range(3):
+            box = close_button.bounding_box()
+            assert box
+            page.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+            page.wait_for_timeout(280)
+            moved = close_button.bounding_box()
+            assert moved
+            x_positions.append(moved["x"])
         assert x_positions[0] < x_positions[1] and x_positions[2] < x_positions[1]
+        close_button.click(timeout=3000)
+        assert page.locator("#popup-layer .popup").count() == 1
         page.evaluate("document.querySelectorAll('.popup-close').forEach(button => button.click())")
         page.locator("#preset-select").select_option("25x25")
         assert page.locator("#metric-grid").inner_text().find("25 × 25") >= 0

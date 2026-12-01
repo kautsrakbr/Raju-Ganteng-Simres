@@ -149,7 +149,7 @@ class DodgeCloseButton(QPushButton):
                 x = random.randint(210, 295)
             else:
                 x = random.randint(25, 125)
-            target = QPoint(x, random.randint(14, 95))
+            target = QPoint(x, random.randint(10, 38))
             self.dodges += 1
             self._animation.stop()
             self._animation.setStartValue(self.pos())
