@@ -1,6 +1,7 @@
 """Fictional, deliberately intrusive promo overlays for the desktop demo."""
 from __future__ import annotations
 
+import random
 from dataclasses import dataclass
 
 from PyQt6.QtCore import QEasingCurve, QElapsedTimer, QPoint, QPointF, QRectF, Qt, QPropertyAnimation, QTimer, pyqtSignal
@@ -129,21 +130,26 @@ class PromoArtwork(QWidget):
 
 
 class DodgeCloseButton(QPushButton):
-    """Move twice on hover, then allow a normal click or keyboard activation."""
+    """Move across the popup three times, then allow a normal click."""
 
     def __init__(self, parent: QWidget) -> None:
         super().__init__("×", parent)
         self.setObjectName("adCloseButton")
         self.setFixedSize(32, 30)
-        self.setToolTip("Tangkap dua kali dulu")
+        self.setToolTip("Tangkap tiga kali dulu")
         self.dodges = 0
         self._animation = QPropertyAnimation(self, b"pos", self)
         self._animation.setDuration(210)
         self._animation.setEasingCurve(QEasingCurve.Type.OutCubic)
 
     def enterEvent(self, event) -> None:  # noqa: N802
-        if self.dodges < 2:
-            target = (QPoint(162, 10), QPoint(28, 10))[self.dodges]
+        if self.dodges < 3:
+            if self.dodges == 1:
+                # The second jump goes back to the right instead of always fleeing left.
+                x = random.randint(210, 295)
+            else:
+                x = random.randint(25, 125)
+            target = QPoint(x, random.randint(14, 95))
             self.dodges += 1
             self._animation.stop()
             self._animation.setStartValue(self.pos())
@@ -234,7 +240,7 @@ class AdPopup(QFrame):
 
         self.close_button = DodgeCloseButton(self)
         self.close_button.move(298, 9)
-        self.close_button.clicked.connect(self.close)
+        self.close_button.clicked.connect(self._try_close)
         self.close_button.raise_()
 
         self._tick_timer = QTimer(self)
@@ -250,6 +256,10 @@ class AdPopup(QFrame):
             self._tick_timer.stop()
             self.countdown.setText("Terlambat! Iklan baru datang 5 detik lagi.")
             self.ignored.emit()
+
+    def _try_close(self) -> None:
+        if self.close_button.dodges >= 3:
+            self.close()
 
     def closeEvent(self, event) -> None:  # noqa: N802
         self._tick_timer.stop()

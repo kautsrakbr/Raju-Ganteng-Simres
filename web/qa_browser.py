@@ -28,14 +28,16 @@ def main() -> None:
         page.screenshot(path=str(Path(__file__).with_name("preview-stacked.png")), full_page=True)
         dodge_positions = page.evaluate("""() => {
           const button = document.querySelector('.popup-close');
-          button.dispatchEvent(new PointerEvent('pointerenter'));
-          const first = button.style.transform;
-          button.dispatchEvent(new PointerEvent('pointerenter'));
-          const second = button.style.transform;
-          button.dispatchEvent(new PointerEvent('pointerenter'));
-          return [first, second, button.style.transform];
+          const positions = [];
+          for (let i = 0; i < 4; i++) {
+            button.dispatchEvent(new PointerEvent('pointerenter'));
+            positions.push(button.style.transform);
+          }
+          return positions;
         }""")
-        assert dodge_positions == ["translateX(-160px)", "translateX(-72px)", "translateX(-72px)"]
+        assert len(set(dodge_positions[:3])) == 3 and dodge_positions[2] == dodge_positions[3]
+        x_positions = [int(position.split("(")[1].split("px")[0]) for position in dodge_positions]
+        assert x_positions[0] < x_positions[1] and x_positions[2] < x_positions[1]
         page.evaluate("document.querySelectorAll('.popup-close').forEach(button => button.click())")
         page.locator("#preset-select").select_option("25x25")
         assert page.locator("#metric-grid").inner_text().find("25 × 25") >= 0

@@ -82,13 +82,17 @@ function spawnPopup(adName) {
 
   const closeButton = popup.querySelector(".popup-close");
   let dodges = 0;
+  const randomBetween = (min, max) => min + Math.random() * Math.max(0, max - min);
   closeButton.addEventListener("pointerenter", () => {
-    if (dodges >= 2) return;
+    if (dodges >= 3) return;
     dodges += 1;
-    closeButton.style.transform = dodges === 1 ? "translateX(-160px)" : "translateX(-72px)";
+    const maxLeft = Math.max(125, popup.clientWidth - closeButton.offsetWidth - 24);
+    const left = dodges === 2 ? randomBetween(16, 75) : randomBetween(115, maxLeft);
+    const down = randomBetween(18, 95);
+    closeButton.style.transform = `translate(${-Math.round(left)}px, ${Math.round(down)}px)`;
   });
   closeButton.addEventListener("click", (event) => {
-    if (event.detail > 0 && dodges < 2) return;
+    if (event.detail > 0 && dodges < 3) return;
     if (!graceExpired) window.clearTimeout(graceTimer);
     window.clearInterval(countdown);
     popup.remove();
