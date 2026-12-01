@@ -158,10 +158,6 @@ input[type="range"] { width: 100%; margin: 12px 0 4px; accent-color: var(--pink)
 .popup h2 { margin: 5px 15px; font-size: clamp(2.5rem,7vw,3.3rem); color: var(--ad-accent,#ffe577); -webkit-text-stroke: 1px #2d1632; text-shadow: 3px 5px 0 #2d1632,0 0 15px var(--ad-accent,#ffd44c); }
 .popup p { margin: 5px 20px 12px; color: #fff3da; font-size: .88rem; }
 .popup-action { width: fit-content; max-width: calc(100% - 40px); margin: 0 auto 14px; padding: 9px 15px; color: #5a1a09; border: 2px solid #fff5ab; border-radius: 7px; background: linear-gradient(#fff3a0,#ffb432); font: 900 .9rem Impact,"Arial Black",sans-serif; letter-spacing: .08em; box-shadow: 0 0 16px #ffd558; }
-.popup-timer { margin: 0 24px; color: #fff0d1; font-size: .7rem; }
-.timer-track { height: 7px; margin: 7px 0 5px; border-radius: 6px; overflow: hidden; background: #43101c; }
-.timer-fill { height: 100%; width: 100%; transform-origin: left; background: linear-gradient(90deg,#ffde6c,#ff722d); }
-.popup-disclaimer { display: block; margin: 8px 15px 16px; font-size: .6rem; color: #ffdaa7; }
 footer { max-width: 1800px; margin: auto; padding: 14px 20px 24px; color: #7084ac; font-size: .65rem; font-weight: 800; letter-spacing: .12em; text-align: center; }
 footer span { color: var(--pink); padding: 0 8px; }
 

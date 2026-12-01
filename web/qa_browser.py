@@ -19,6 +19,7 @@ def main() -> None:
         assert response and response.status == 200
         page.wait_for_function("document.querySelector('#metric-grid').textContent.includes('5 × 5')")
         page.wait_for_function("document.querySelectorAll('#popup-layer .popup').length === 1")
+        assert page.locator("#popup-layer .popup-timer, #popup-layer .popup-disclaimer").count() == 0
         first = page.locator("#popup-layer .popup").first.bounding_box()
         page.screenshot(path=str(Path(__file__).with_name("preview.png")), full_page=True)
 

@@ -4,9 +4,9 @@ from __future__ import annotations
 import random
 from dataclasses import dataclass
 
-from PyQt6.QtCore import QEasingCurve, QElapsedTimer, QPoint, QPointF, QRectF, Qt, QPropertyAnimation, QTimer, pyqtSignal
+from PyQt6.QtCore import QEasingCurve, QPoint, QPointF, QRectF, Qt, QPropertyAnimation, QTimer, pyqtSignal
 from PyQt6.QtGui import QColor, QFont, QLinearGradient, QPainter, QPainterPath, QPen, QPolygonF, QRadialGradient
-from PyQt6.QtWidgets import QFrame, QGraphicsDropShadowEffect, QHBoxLayout, QLabel, QProgressBar, QPushButton, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import QFrame, QGraphicsDropShadowEffect, QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
 
 
 @dataclass(frozen=True)
@@ -170,19 +170,15 @@ class AdPopup(QFrame):
         self.grace_ms = grace_ms
         self.setObjectName("adPopup")
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
-        self.setFixedSize(350, 310)
+        self.setFixedSize(350, 240)
         self.setStyleSheet(
             f"QFrame#adPopup {{ background: qlineargradient(x1:0,y1:0,x2:1,y2:1, "
             f"stop:0 {promo.dark_a}, stop:1 {promo.dark_b}); "
             f"border: 3px solid {promo.accent}; border-radius: 17px; }}"
             f"QLabel {{ background: transparent; border: none; }}"
-            f"QProgressBar {{ background: #130F27; border: 1px solid {promo.accent}; border-radius: 4px; }}"
-            f"QProgressBar::chunk {{ background: {promo.accent}; border-radius: 3px; }}"
             f"QPushButton#adCloseButton {{ background: #1B1536; color: #FFFFFF; "
             f"border: 1px solid {promo.accent}; border-radius: 6px; font-size: 16pt; padding: 0; }}"
         )
-        self._clock = QElapsedTimer()
-        self._clock.start()
         self._expired = False
 
         layout = QVBoxLayout(self)
@@ -224,44 +220,25 @@ class AdPopup(QFrame):
         fake_button.setStyleSheet(f"color: #151326; background: {promo.accent}; border-radius: 6px; padding: 7px 5px; font-family: Impact; font-size: 11pt;")
         layout.addWidget(fake_button)
 
-        self.countdown = QLabel("Tutup dalam 5 detik agar iklan tidak bertambah", self)
-        self.countdown.setStyleSheet("color: #E8E8FF; font-size: 8pt; background: transparent;")
-        layout.addWidget(self.countdown)
-        self.progress = QProgressBar(self)
-        self.progress.setRange(0, 100)
-        self.progress.setValue(100)
-        self.progress.setTextVisible(False)
-        self.progress.setFixedHeight(8)
-        layout.addWidget(self.progress)
-        note = QLabel("TANPA TARUHAN  •  TANPA UANG  •  CUMA CONTOH", self)
-        note.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        note.setStyleSheet("color: #DFD7EA; font-size: 7pt; background: transparent;")
-        layout.addWidget(note)
-
         self.close_button = DodgeCloseButton(self)
         self.close_button.move(298, 9)
         self.close_button.clicked.connect(self._try_close)
         self.close_button.raise_()
 
-        self._tick_timer = QTimer(self)
-        self._tick_timer.setInterval(100)
-        self._tick_timer.timeout.connect(self._tick)
-        self._tick_timer.start()
+        self._grace_timer = QTimer(self)
+        self._grace_timer.setSingleShot(True)
+        self._grace_timer.timeout.connect(self._expire)
+        self._grace_timer.start(grace_ms)
 
-    def _tick(self) -> None:
-        remaining = max(0, self.grace_ms - self._clock.elapsed())
-        self.progress.setValue(round(100 * remaining / self.grace_ms))
-        if remaining == 0 and not self._expired:
-            self._expired = True
-            self._tick_timer.stop()
-            self.countdown.setText("Terlambat! Iklan baru datang 5 detik lagi.")
-            self.ignored.emit()
+    def _expire(self) -> None:
+        self._expired = True
+        self.ignored.emit()
 
     def _try_close(self) -> None:
         if self.close_button.dodges >= 3:
             self.close()
 
     def closeEvent(self, event) -> None:  # noqa: N802
-        self._tick_timer.stop()
+        self._grace_timer.stop()
         self.closed.emit(self)
         super().closeEvent(event)

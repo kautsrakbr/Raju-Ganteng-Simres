@@ -47,23 +47,9 @@ function spawnPopup(adName) {
   $("#popup-layer").append(popup);
   placePopup(popup);
 
-  const timerText = popup.querySelector(".popup-timer-text");
-  const seconds = popup.querySelector(".popup-seconds");
-  const fill = popup.querySelector(".timer-fill");
-  const started = performance.now();
   let graceExpired = false;
-  const countdown = window.setInterval(() => {
-    const remaining = Math.max(0, 5000 - (performance.now() - started));
-    seconds.textContent = String(Math.ceil(remaining / 1000));
-    fill.style.transform = `scaleX(${remaining / 5000})`;
-  }, 100);
-
   const graceTimer = window.setTimeout(() => {
     graceExpired = true;
-    window.clearInterval(countdown);
-    seconds.textContent = "0";
-    fill.style.transform = "scaleX(0)";
-    timerText.textContent = "Terlambat! Iklan baru muncul dalam 5 detik.";
     window.setTimeout(() => {
       const nextAd = chooseNextAd();
       if (document.hidden) {
@@ -94,7 +80,6 @@ function spawnPopup(adName) {
   closeButton.addEventListener("click", (event) => {
     if (event.detail > 0 && dodges < 3) return;
     if (!graceExpired) window.clearTimeout(graceTimer);
-    window.clearInterval(countdown);
     popup.remove();
   });
   return popup;
