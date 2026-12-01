@@ -12,7 +12,8 @@ const ADS = [
 const dashboard = { data: null, preset: "5x5", field: "pressure", index: 0, playTimer: null };
 const formatNumber = (value, digits = 1) => new Intl.NumberFormat("id-ID", { maximumFractionDigits: digits }).format(value);
 const $ = (selector) => document.querySelector(selector);
-let adSequence = 0;
+let adSequence = 1;
+let popupSequence = 0;
 let toastTimer = null;
 
 function adByName(name) {
@@ -20,8 +21,9 @@ function adByName(name) {
 }
 
 function chooseNextAd() {
+  const ad = ADS[adSequence % ADS.length];
   adSequence += 1;
-  return ADS[adSequence % ADS.length];
+  return ad;
 }
 
 function placePopup(popup) {
@@ -39,7 +41,7 @@ function spawnPopup(adName) {
   popup.querySelector(".popup-title").textContent = ad.brand.toUpperCase();
   popup.querySelector(".popup-desc").textContent = ad.copy;
   popup.setAttribute("aria-label", `Iklan dummy ${ad.brand}`);
-  popup.style.zIndex = String(100 + ++adSequence);
+  popup.style.zIndex = String(100 + ++popupSequence);
   $("#popup-layer").append(popup);
   placePopup(popup);
 
