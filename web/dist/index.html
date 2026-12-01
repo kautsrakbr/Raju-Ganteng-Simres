@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080b1c">
+  <meta name="description" content="SIMRES web demo: hasil simulasi reservoir dari solver Python, dibalut parodi iklan neon yang sengaja ramai.">
+  <title>SIMRES Neon | Raju Ganteng Simres</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="ad-ticker" aria-label="Parodi iklan berjalan">
+    <span class="ticker-label">IKLAN DUMMY</span>
+    <div class="ticker-window"><div class="ticker-track" aria-hidden="true">NAGA EMAS ✦ JURAGAN 99 ✦ KOIN METEOR ✦ SULTAN PELANGI ✦ RATU SCATTER ✦ HOKI PETIR ✦ BINTANG SPIN ✦ BONUS GALAKSI ✦</div></div>
+    <span class="ticker-end">TANPA TARUHAN</span>
+  </div>
+
+  <header class="site-header">
+    <a class="brand" href="#simulator" aria-label="SIMRES, ke simulator">
+      <span class="brand-mark">S</span>
+      <span><strong>SIMRES</strong><small>NEON WEB EDITION</small></span>
+    </a>
+    <nav class="header-nav" aria-label="Navigasi utama">
+      <a href="#simulator">Simulator</a>
+      <a href="#hasil">Hasil</a>
+      <a href="#tentang">Tentang</a>
+    </nav>
+    <span class="header-badge"><span class="live-dot"></span> DEMO PARODI</span>
+  </header>
+
+  <div class="rainbow-line" aria-hidden="true"></div>
+
+  <div class="page-layout">
+    <aside class="ad-rail left-rail" aria-label="Iklan dummy kiri">
+      <div class="rail-caption">SPONSOR KHAYALAN</div>
+      <article class="ad-card ad-gold" data-ad="Naga Emas">
+        <span class="ad-label">IKLAN DUMMY</span>
+        <div class="ad-illustration">🐉</div>
+        <h2>NAGA<br>EMAS</h2>
+        <p>Legenda bonus dari dimensi lain.</p>
+        <button type="button" class="ad-trigger">INTIP PROMO</button>
+      </article>
+      <article class="ad-card ad-purple" data-ad="Juragan 99">
+        <span class="ad-label">PARODI IKLAN</span>
+        <div class="ad-illustration">👑</div>
+        <h2>JURAGAN<br>99</h2>
+        <p>Jadi juragan angka imajiner.</p>
+        <button type="button" class="ad-trigger">KLIK DULU</button>
+      </article>
+      <div class="mini-ad" data-ad="Hoki Petir"><span>⚡</span><strong>HOKI PETIR</strong><small>Kejutan palsu tiap detik!</small><button type="button" class="ad-trigger">Buka</button></div>
+    </aside>
+
+    <main id="simulator">
+      <section class="hero">
+        <div class="hero-copy">
+          <span class="eyebrow">RESERVOIR SCIENCE MEETS MAXIMUM NOISE</span>
+          <h1><span class="hero-white">BLACK OIL.</span><br><span class="hero-rainbow">BRIGHT CHAOS.</span></h1>
+          <p>Jelajahi hasil simulasi reservoir 3 fasa yang dihitung oleh solver Python SIMRES. Iklannya sengaja heboh, datanya tetap nyata.</p>
+          <div class="hero-tags"><span>3 FASA</span><span>FULLY IMPLICIT</span><span>GRID INTERAKTIF</span></div>
+        </div>
+        <div class="hero-ad" data-ad="Koin Meteor">
+          <span class="ad-label">BANNER PARODI</span>
+          <div class="hero-ad-symbol">☄</div>
+          <strong>KOIN<br>METEOR</strong>
+          <small>Hadiah dari orbit khayalan</small>
+          <button type="button" class="ad-trigger">LIHAT KEJUTAN</button>
+        </div>
+      </section>
+
+      <section class="dashboard" aria-labelledby="dashboard-title">
+        <div class="section-head">
+          <div><span class="eyebrow">ENGINE SIMRES · DATA PRESET</span><h2 id="dashboard-title">Reservoir Dashboard</h2></div>
+          <span class="solver-pill"><span class="live-dot"></span> DATA SOLVER PYTHON</span>
+        </div>
+
+        <div class="control-bar">
+          <label class="select-wrap">Preset kasus
+            <select id="preset-select" aria-label="Pilih preset kasus">
+              <option value="5x5">PRD Base Case 5×5</option>
+              <option value="25x25">PRD Medium 25×25</option>
+              <option value="50x50">High-Res Field 50×50</option>
+            </select>
+          </label>
+          <div class="case-description" id="case-description">Memuat data simulasi...</div>
+          <button type="button" id="play-button" class="play-button">▶ Putar Simulasi</button>
+        </div>
+
+        <div class="metric-grid" id="hasil">
+          <div class="metric metric-pink"><span>TEKANAN SUMUR</span><strong id="metric-pressure">...</strong><small>psia</small></div>
+          <div class="metric metric-yellow"><span>PRODUKSI MINYAK KUMULATIF</span><strong id="metric-oil">...</strong><small>STB</small></div>
+          <div class="metric metric-cyan"><span>GRID AKTIF</span><strong id="metric-grid">...</strong><small>blok reservoir</small></div>
+          <div class="metric metric-lime"><span>NERACA MASSA MINYAK</span><strong id="metric-mbe">...</strong><small>galat relatif</small></div>
+        </div>
+
+        <div class="timeline-card">
+          <div class="timeline-head"><span>WAKTU SIMULASI</span><strong id="day-label">Hari 0.00</strong></div>
+          <input id="time-slider" type="range" min="0" max="0" value="0" aria-label="Waktu simulasi">
+          <div class="timeline-ends"><span>Hari 0</span><span>Hari 30</span></div>
+        </div>
+
+        <div class="data-panels">
+          <section class="panel grid-panel" aria-labelledby="grid-title">
+            <div class="panel-head"><div><span class="panel-kicker">FIELD VIEW</span><h3 id="grid-title">Peta Reservoir</h3></div><div class="field-switch" role="group" aria-label="Variabel peta"><button type="button" data-field="pressure" class="active">P</button><button type="button" data-field="oil">So</button><button type="button" data-field="water">Sw</button><button type="button" data-field="gas">Sg</button></div></div>
+            <div class="canvas-wrap"><canvas id="grid-canvas" aria-label="Peta grid reservoir"></canvas><div id="cell-tooltip" class="cell-tooltip" hidden></div></div>
+            <div class="legend"><span id="legend-min">Rendah</span><div class="legend-gradient"></div><span id="legend-max">Tinggi</span></div>
+            <p class="panel-note">Arahkan kursor ke blok untuk membaca nilainya. Titik bercahaya menandai sumur.</p>
+          </section>
+          <section class="panel chart-panel" aria-labelledby="chart-title">
+            <div class="panel-head"><div><span class="panel-kicker">WELL HISTORY</span><h3 id="chart-title">Tekanan Sumur</h3></div><span class="chart-unit">psia / hari</span></div>
+            <canvas id="chart-canvas" aria-label="Grafik tekanan sumur terhadap waktu"></canvas>
+            <div class="chart-summary"><span id="step-count">...</span><span id="method-name">...</span></div>
+          </section>
+        </div>
+      </section>
+
+      <section class="bottom-ad-banner" data-ad="Sultan Pelangi"><span class="ad-label">SPONSOR FIKTIF</span><div><strong>SULTAN PELANGI</strong><small>Spektrum penuh, saldo tetap nol.</small></div><button type="button" class="ad-trigger">BUKA BONUS KHAYALAN</button></section>
+
+      <section class="about" id="tentang"><span class="eyebrow">TENTANG DEMO</span><h2>Simulasi serius. Iklan absurd.</h2><p>Hasil grid, tekanan, dan produksi berasal dari preset engine Python SIMRES. Iklan di halaman ini adalah parodi buatan, tidak memiliki tautan keluar, akun, pembayaran, atau taruhan. Gunakan slider untuk menelusuri hasil per langkah waktu.</p></section>
+    </main>
+
+    <aside class="ad-rail right-rail" aria-label="Iklan dummy kanan">
+      <div class="rail-caption">PROMO YANG TIDAK ADA</div>
+      <article class="ad-card ad-cyan" data-ad="Ratu Scatter"><span class="ad-label">IKLAN DUMMY</span><div class="ad-illustration">✦</div><h2>RATU<br>SCATTER</h2><p>Mahkota pixel, hadiah fiksi.</p><button type="button" class="ad-trigger">COBA LIHAT</button></article>
+      <article class="ad-card ad-green" data-ad="Bintang Spin"><span class="ad-label">PARODI IKLAN</span><div class="ad-illustration">🌟</div><h2>BINTANG<br>SPIN</h2><p>Putar cerita, bukan uang.</p><button type="button" class="ad-trigger">KLIK LAGI</button></article>
+      <div class="mini-ad" data-ad="Bonus Galaksi"><span>🪐</span><strong>BONUS GALAKSI</strong><small>Promo dari planet palsu.</small><button type="button" class="ad-trigger">Buka</button></div>
+    </aside>
+  </div>
+
+  <div class="floating-ad floating-left" data-ad="Juragan 99"><span class="ad-label">IKLAN DUMMY</span><strong>JURAGAN 99</strong><small>Masih di sini? Kami juga.</small><button type="button" class="ad-trigger">LIHAT</button></div>
+  <div class="floating-ad floating-right" data-ad="Naga Emas"><span class="ad-label">PARODI</span><strong>NAGA EMAS</strong><small>Muncul lagi, maaf ya.</small><button type="button" class="ad-trigger">BUKA</button></div>
+
+  <div id="ad-toast" class="ad-toast" role="status" hidden><span class="toast-icon">✦</span><div><strong id="toast-brand"></strong><small>Pop-up lain sedang menunggu giliran.</small></div><button type="button" id="toast-close" aria-label="Tutup pesan iklan">×</button></div>
+
+  <div id="popup-layer" class="popup-layer" aria-live="off"></div>
+  <template id="popup-template">
+    <div class="popup" role="dialog" aria-modal="false">
+      <div class="popup-top"><span>IKLAN DUMMY · PARODI</span><button type="button" class="popup-close" aria-label="Tutup iklan">×</button></div>
+      <div class="popup-art" aria-hidden="true"><span class="popup-icon">🐉</span><i></i><i></i></div>
+      <span class="popup-overline">PROMO DARI ALAM KHAYALAN</span>
+      <h2 class="popup-title">NAGA EMAS</h2>
+      <p class="popup-desc">Kemenangan fiktif, efek visual maksimal.</p>
+      <div class="popup-action">TOMBOL INI TIDAK KE MANA-MANA</div>
+      <div class="popup-timer"><span class="popup-timer-text">Tutup dalam <b class="popup-seconds">5</b> detik agar tidak bertambah</span><div class="timer-track"><div class="timer-fill"></div></div></div>
+      <small class="popup-disclaimer">Tidak ada taruhan, pendaftaran, uang, atau tautan keluar.</small>
+    </div>
+  </template>
+
+  <footer>SIMRES NEON WEB EDITION <span>✦</span> PARODI IKLAN DUMMY <span>✦</span> DATA SIMULASI DARI ENGINE PYTHON</footer>
+</body>
+</html>
