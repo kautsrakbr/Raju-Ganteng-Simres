@@ -11,6 +11,7 @@ from PyQt6.QtWidgets import (
     QFileDialog,
     QFrame,
     QGraphicsDropShadowEffect,
+    QGraphicsOpacityEffect,
     QHBoxLayout,
     QLabel,
     QMainWindow,
@@ -76,6 +77,10 @@ class MainWindow(QMainWindow):
         self._page_indices: Dict[str, int] = {}
         self._active_ads: List[AdPopup] = []
         self._ad_repeat_timers: List[QTimer] = []
+        self._peace_active = False
+        self._peace_timer = QTimer(self)
+        self._peace_timer.setSingleShot(True)
+        self._peace_timer.timeout.connect(self._end_peace)
         self._promo_index = 0
         self._ticker_index = 0
 
@@ -150,6 +155,9 @@ class MainWindow(QMainWindow):
         self.ad_ticker = QFrame(central)
         self.ad_ticker.setObjectName("adTicker")
         self.ad_ticker.setFixedHeight(38)
+        self._ticker_opacity = QGraphicsOpacityEffect(self.ad_ticker)
+        self._ticker_opacity.setOpacity(1.0)
+        self.ad_ticker.setGraphicsEffect(self._ticker_opacity)
         ticker_row = QHBoxLayout(self.ad_ticker)
         ticker_row.setContentsMargins(16, 0, 16, 0)
         ticker_row.setSpacing(12)
@@ -301,6 +309,8 @@ class MainWindow(QMainWindow):
         self.lbl_ad_copy.setText(promo.tagline)
 
     def _spawn_ad(self) -> None:
+        if self._peace_active:
+            return
         promo = PROMOS[self._promo_index % len(PROMOS)]
         self._promo_index += 1
         popup = AdPopup(promo, self)
@@ -316,6 +326,8 @@ class MainWindow(QMainWindow):
         popup.raise_()
 
     def _schedule_next_ad(self) -> None:
+        if self._peace_active:
+            return
         timer = QTimer(self)
         timer.setSingleShot(True)
         timer.timeout.connect(lambda: self._repeat_ad(timer))
@@ -331,6 +343,25 @@ class MainWindow(QMainWindow):
     def _remove_ad(self, popup: AdPopup) -> None:
         if popup in self._active_ads:
             self._active_ads.remove(popup)
+        if not popup._expired and not self._peace_active:
+            self._begin_peace()
+
+    def _begin_peace(self) -> None:
+        self._peace_active = True
+        self._first_ad_timer.stop()
+        for timer in self._ad_repeat_timers:
+            timer.stop()
+            timer.deleteLater()
+        self._ad_repeat_timers.clear()
+        for popup in list(self._active_ads):
+            popup.close()
+        self._ticker_opacity.setOpacity(0.0)
+        self._peace_timer.start(10000)
+
+    def _end_peace(self) -> None:
+        self._peace_active = False
+        self._ticker_opacity.setOpacity(1.0)
+        self._spawn_ad()
 
     def _build_menu(self) -> None:
         m_file = self.menuBar().addMenu("Project")

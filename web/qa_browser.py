@@ -39,8 +39,15 @@ def main() -> None:
             x_positions.append(moved["x"])
         assert x_positions[0] < x_positions[1] and x_positions[2] < x_positions[1]
         close_button.click(timeout=3000)
-        assert page.locator("#popup-layer .popup").count() == 1
-        page.evaluate("document.querySelectorAll('.popup-close').forEach(button => button.click())")
+        assert page.locator("#popup-layer .popup").count() == 0
+        assert page.locator("body").evaluate("element => element.classList.contains('ad-peace')")
+        assert page.locator(".ad-rail").first.evaluate("element => getComputedStyle(element).visibility") == "hidden"
+        page.evaluate("document.querySelector('.ad-trigger').click()")
+        assert page.locator("#popup-layer .popup").count() == 0
+        page.wait_for_timeout(9000)
+        assert page.locator("#popup-layer .popup").count() == 0
+        page.wait_for_function("document.querySelectorAll('#popup-layer .popup').length === 1", timeout=2500)
+        assert not page.locator("body").evaluate("element => element.classList.contains('ad-peace')")
         page.locator("#preset-select").select_option("25x25")
         assert page.locator("#metric-grid").inner_text().find("25 × 25") >= 0
         page.locator("[data-field='water']").click()
@@ -52,7 +59,7 @@ def main() -> None:
         assert mobile.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 2")
         mobile.close()
         browser.close()
-        print("Browser QA passed: solver data, preset switch, grid field, ad timing, random placement, mobile width.")
+        print("Browser QA passed: simulator, popup stacking, clickable X, 10-second ad-free break, mobile width.")
 
 
 if __name__ == "__main__":

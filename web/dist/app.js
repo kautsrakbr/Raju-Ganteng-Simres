@@ -15,6 +15,31 @@ const $ = (selector) => document.querySelector(selector);
 let adSequence = 1;
 let popupSequence = 0;
 let toastTimer = null;
+let peaceTimer = null;
+let peaceActive = false;
+const graceTimers = new Set();
+const repeatTimers = new Set();
+const visibilityHandlers = new Set();
+
+function beginPeace() {
+  peaceActive = true;
+  document.body.classList.add("ad-peace");
+  graceTimers.forEach((timer) => window.clearTimeout(timer));
+  repeatTimers.forEach((timer) => window.clearTimeout(timer));
+  visibilityHandlers.forEach((handler) => document.removeEventListener("visibilitychange", handler));
+  graceTimers.clear();
+  repeatTimers.clear();
+  visibilityHandlers.clear();
+  $("#popup-layer").replaceChildren();
+  window.clearTimeout(toastTimer);
+  $("#ad-toast").hidden = true;
+  window.clearTimeout(peaceTimer);
+  peaceTimer = window.setTimeout(() => {
+    peaceActive = false;
+    document.body.classList.remove("ad-peace");
+    spawnPopup();
+  }, 10000);
+}
 
 function adByName(name) {
   return ADS.find((ad) => ad.brand === name) || ADS[adSequence % ADS.length];
@@ -35,6 +60,7 @@ function placePopup(popup) {
 }
 
 function spawnPopup(adName) {
+  if (peaceActive) return null;
   const ad = typeof adName === "string" ? adByName(adName) : adName || chooseNextAd();
   const popup = $("#popup-template").content.firstElementChild.cloneNode(true);
   popup.style.setProperty("--ad-accent", ad.accent);
@@ -49,22 +75,28 @@ function spawnPopup(adName) {
 
   let graceExpired = false;
   const graceTimer = window.setTimeout(() => {
+    graceTimers.delete(graceTimer);
     graceExpired = true;
-    window.setTimeout(() => {
+    const repeatTimer = window.setTimeout(() => {
+      repeatTimers.delete(repeatTimer);
       const nextAd = chooseNextAd();
       if (document.hidden) {
         const whenVisible = () => {
           if (!document.hidden) {
             document.removeEventListener("visibilitychange", whenVisible);
+            visibilityHandlers.delete(whenVisible);
             spawnPopup(nextAd);
           }
         };
+        visibilityHandlers.add(whenVisible);
         document.addEventListener("visibilitychange", whenVisible);
       } else {
         spawnPopup(nextAd);
       }
     }, 5000);
+    repeatTimers.add(repeatTimer);
   }, 5000);
+  graceTimers.add(graceTimer);
 
   const closeButton = popup.querySelector(".popup-close");
   let dodges = 0;
@@ -79,14 +111,17 @@ function spawnPopup(adName) {
   });
   closeButton.addEventListener("click", (event) => {
     if (event.detail > 0 && dodges < 3) return;
-    if (!graceExpired) window.clearTimeout(graceTimer);
+    if (!graceExpired) {
+      beginPeace();
+      return;
+    }
     popup.remove();
   });
   return popup;
 }
 
 function showToast() {
-  if (document.hidden) return;
+  if (document.hidden || peaceActive) return;
   const ad = chooseNextAd();
   $("#toast-brand").textContent = ad.brand.toUpperCase();
   $("#ad-toast").hidden = false;
